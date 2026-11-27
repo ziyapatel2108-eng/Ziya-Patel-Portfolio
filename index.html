@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ziya Rakeshkumar Patel | 3D ECE & Interactive Portfolio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#2563EB',
+                            teal: '#0D9488',
+                            orange: '#EA580C',
+                            violet: '#7C3AED',
+                            slateDark: '#0F172A',
+                            slateBody: '#1E293B',
+                            bgLight: '#F8FAFC',
+                            cardBg: '#FFFFFF',
+                            subtleBg: '#EEF2FF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+        }
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -10px rgba(37, 99, 235, 0.12), 0 10px 15px -5px rgba(15, 23, 42, 0.06);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Pulse & Glow Effects */
+        .glow-blue {
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.35);
+        }
+        .glow-teal {
+            box-shadow: 0 0 15px rgba(13, 148, 136, 0.35);
+        }
+    </style>
+</head>
+<body class="relative text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- WebGL Canvas for 3D Particle Lattice -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 ease-in-out flex items-center gap-3 bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-slate-700">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-msg" class="text-sm font-semibold">Copied to clipboard!</span>
+    </div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200/80 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform duration-300">
+                    ZP
+                </div>
+                <div>
+                    <!-- PROMINENT BOLD NAME REQUIREMENT -->
+                    <span class="text-xl font-extrabold text-slate-900 tracking-tight block">
+                        Ziya Rakeshkumar Patel
+                    </span>
+                    <span class="text-xs font-semibold text-blue-600 block -mt-1">ECE Undergraduate • KU '30</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1 lg:gap-2 text-sm font-medium text-slate-600">
+                <a href="#about" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-100/80 transition">About</a>
+                <a href="#simulators" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-100/80 transition">3D Interactive Labs</a>
+                <a href="#skills" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-100/80 transition">Toolkit</a>
+                <a href="#timeline" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-100/80 transition">Journey</a>
+                <a href="#contact" class="px-3 py-2 rounded-lg hover:text-blue-600 hover:bg-slate-100/80 transition">Contact</a>
+            </nav>
+
+            <!-- Call to Action -->
+            <div class="hidden sm:flex items-center gap-3">
+                <a href="#contact" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all shadow-md shadow-blue-500/20 hover:shadow-blue-500/30">
+                    <i class="fa-solid fa-paper-plane text-xs"></i> Connect Now
+                </a>
+            </div>
+
+            <!-- Mobile Menu Toggle Button -->
+            <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-2">
+            <a href="#about" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100">About</a>
+            <a href="#simulators" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100">3D Interactive Labs</a>
+            <a href="#skills" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100">Toolkit</a>
+            <a href="#timeline" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100">Journey</a>
+            <a href="#contact" class="block px-3 py-2 rounded-lg text-slate-700 font-medium hover:bg-slate-100">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-20">
+
+        <!-- HERO SECTION -->
+        <section id="about" class="relative pt-6 pb-12 md:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <!-- Hero Left Column -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-semibold text-xs tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                        Electronics & Communication Engineering Student
+                    </div>
+                    
+                    <!-- PROMINENT BOLD NAME IN HERO HEADING -->
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-tight">
+                        Hi, I'm <br class="hidden sm:inline"/>
+                        <span class="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600">
+                            Ziya Rakeshkumar Patel
+                        </span>
+                    </h1>
+
+                    <p class="text-lg sm:text-xl text-slate-600 font-normal leading-relaxed max-w-2xl">
+                        A dedicated B.Tech ECE undergraduate at <strong class="text-slate-900 font-bold">Karnavati University</strong> (Expected 2030) in <strong class="text-slate-900 font-bold">Ahmedabad, Gujarat</strong>. Passioned by hardware prototyping, microcontroller logic, and real-world system engineering for initiatives like <strong class="text-slate-900 font-bold">Smart India Hackathon</strong>.
+                    </p>
+
+                    <!-- Key Badges -->
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-graduation-cap text-blue-600"></i> B.Tech ECE (2026–2030)
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-code text-teal-600"></i> Embedded C & Arduino
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-diagram-project text-violet-600"></i> Smart India Hackathon Dev
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                            <i class="fa-solid fa-bullhorn text-orange-600"></i> IEEE Anchor & Host
+                        </span>
+                    </div>
+
+                    <!-- CTA Actions -->
+                    <div class="flex flex-wrap items-center gap-4 pt-4">
+                        <a href="#simulators" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center gap-2 transition hover:-translate-y-0.5">
+                            <i class="fa-solid fa-flask"></i> Explore Interactive Labs
+                        </a>
+                        <a href="https://linkedin.com/in/ziya-patel-78016243" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-sm flex items-center gap-2 transition hover:-translate-y-0.5">
+                            <i class="fa-brands fa-linkedin text-blue-600 text-lg"></i> LinkedIn Profile
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hero Right Profile Showcase Card -->
+                <div class="lg:col-span-5">
+                    <div class="glass-card rounded-2xl p-6 sm:p-8 space-y-6 relative overflow-hidden border-2 border-slate-200/80 shadow-xl">
+                        <div class="absolute -top-10 -right-10 w-40 h-40 bg-blue-400/20 rounded-full blur-3xl pointer-events-none"></div>
+                        <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-violet-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-600 flex items-center justify-center text-white text-2xl font-black shadow-lg">
+                                ZP
+                            </div>
+                            <div>
+                                <!-- BOLD NAME CARD HEADER -->
+                                <h2 class="text-xl font-extrabold text-slate-900">Ziya Rakeshkumar Patel</h2>
+                                <p class="text-sm font-semibold text-slate-500">Ahmedabad, Gujarat, India</p>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                    <span class="text-xs font-semibold text-emerald-700">Open for Engineering Collaborations</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-slate-200">
+
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Institute</span>
+                                <span class="font-extrabold text-slate-900 block mt-0.5">Karnavati Univ.</span>
+                                <span class="text-xs text-slate-500">B.Tech ECE (2026–2030)</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Languages</span>
+                                <span class="font-extrabold text-slate-900 block mt-0.5">3 Spoken</span>
+                                <span class="text-xs text-slate-500">English, Hindi, Gujarati</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Action Email Button -->
+                        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between">
+                            <div class="truncate mr-2">
+                                <span class="text-xs font-bold text-indigo-900 block">Direct Email Contact</span>
+                                <span class="text-xs text-indigo-700 font-mono font-medium truncate block">ziyapatel2108@gmail.com</span>
+                            </div>
+                            <button onclick="copyToClipboard('ziyapatel2108@gmail.com', 'Email address copied!')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm shrink-0">
+                                <i class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 3D INTERACTIVE SIMULATORS & LABS SECTION -->
+        <section id="simulators" class="space-y-12">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-700 font-bold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-microchip"></i> Hands-on Engineering Demonstrations
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                    Interactive Engineering & Workflows
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Experience dynamic functional simulators built by <strong class="text-slate-900 font-extrabold">Ziya Rakeshkumar Patel</strong> showcasing SIH digital automation, embedded microcontrollers, and logic control.
+                </p>
+            </div>
+
+            <!-- SIMULATOR 1: SIH Industrial Approval & Government Support Streamlining Simulator -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-blue-100 shadow-xl space-y-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl font-bold shadow-md">
+                            <i class="fa-solid fa-building-flag"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-blue-600 uppercase tracking-widest block">SIH Project Architecture</span>
+                            <!-- BOLD NAME LINKED IN SIMULATOR HEADER -->
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">
+                                Industrial Approval & Compliance Engine
+                            </h3>
+                            <p class="text-xs text-slate-500 font-medium">Architected by <strong class="text-slate-800 font-bold">Ziya Rakeshkumar Patel</strong> (Backend Lead Workflow)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Engine Active
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Controls Column -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                                1. Select Industrial Sector
+                            </label>
+                            <select id="sih-sector" onchange="updateSIHSimulation()" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-300 font-bold text-slate-800 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition">
+                                <option value="electronics">Electronics & Semiconductor Mfg (PLI Support)</option>
+                                <option value="renewable">Green Energy & Solar Microgrids</option>
+                                <option value="medical">Medical Device & Biotechnology Hub</option>
+                                <option value="textile">Advanced Textile & Chemical Park</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-2">
+                                2. Automated Compliance Verification Checklist
+                            </label>
+                            <div class="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label class="flex items-center gap-3 cursor-pointer text-sm font-semibold text-slate-700">
+                                    <input type="checkbox" id="chk-env" checked onchange="updateSIHSimulation()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span>GPCB Environmental Clearance</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer text-sm font-semibold text-slate-700">
+                                    <input type="checkbox" id="chk-fire" checked onchange="updateSIHSimulation()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span>State Fire & Safety NOC</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer text-sm font-semibold text-slate-700">
+                                    <input type="checkbox" id="chk-land" checked onchange="updateSIHSimulation()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span>GIDC Land & Zoning Sanction</span>
+                                </label>
+                                <label class="flex items-center gap-3 cursor-pointer text-sm font-semibold text-slate-700">
+                                    <input type="checkbox" id="chk-grid" onchange="updateSIHSimulation()" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                    <span>GETCO High-Tension Grid Load Approval</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="runFastTrackApproval()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-bolt"></i> Trigger AI Fast-Track Clearance Pipeline
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Simulation Live Output Column -->
+                    <div class="lg:col-span-7 bg-slate-900 rounded-2xl p-6 text-white space-y-6 flex flex-col justify-between shadow-inner">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                                <span class="text-xs font-mono text-slate-400">SIH Streamlined Pipeline Visualizer</span>
+                                <span id="sih-status-badge" class="px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 text-xs font-mono font-bold">STAGE 2: VERIFICATION</span>
+                            </div>
+
+                            <!-- Animated Pipeline Nodes -->
+                            <div class="grid grid-cols-4 gap-2 my-6">
+                                <div id="node-1" class="p-3 rounded-lg bg-blue-600 text-white text-center transition-all duration-300">
+                                    <div class="text-xs font-bold uppercase tracking-widest text-blue-200">Step 1</div>
+                                    <div class="text-xs font-bold mt-1">Application</div>
+                                </div>
+                                <div id="node-2" class="p-3 rounded-lg bg-slate-800 text-slate-400 text-center transition-all duration-300">
+                                    <div class="text-xs font-bold uppercase tracking-widest text-slate-500">Step 2</div>
+                                    <div class="text-xs font-bold mt-1">AI Audit</div>
+                                </div>
+                                <div id="node-3" class="p-3 rounded-lg bg-slate-800 text-slate-400 text-center transition-all duration-300">
+                                    <div class="text-xs font-bold uppercase tracking-widest text-slate-500">Step 3</div>
+                                    <div class="text-xs font-bold mt-1">Inter-Dept</div>
+                                </div>
+                                <div id="node-4" class="p-3 rounded-lg bg-slate-800 text-slate-400 text-center transition-all duration-300">
+                                    <div class="text-xs font-bold uppercase tracking-widest text-slate-500">Step 4</div>
+                                    <div class="text-xs font-bold mt-1">Approval</div>
+                                </div>
+                            </div>
+
+                            <!-- Realtime Metrics Dashboard -->
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 font-mono text-xs my-4">
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                    <span class="text-slate-400 block mb-1">Estimated Clearance Time</span>
+                                    <span id="sih-time" class="text-lg font-extrabold text-emerald-400">14 Days</span>
+                                    <span class="text-[10px] text-slate-500 block">(-65% vs legacy 45d)</span>
+                                </div>
+                                <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                    <span class="text-slate-400 block mb-1">Compliance Score</span>
+                                    <span id="sih-score" class="text-lg font-extrabold text-blue-400">75%</span>
+                                    <span class="text-[10px] text-slate-500 block">(Minimum 70% req)</span>
+                                </div>
+                                <div class="col-span-2 sm:col-span-1 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                                    <span class="text-slate-400 block mb-1">State Subsidies</span>
+                                    <span id="sih-subsidy" class="text-lg font-extrabold text-violet-400">Eligible (PLI)</span>
+                                    <span class="text-[10px] text-slate-500 block">Gujarat Policy 2026</span>
+                                </div>
+                            </div>
+
+                            <!-- Matched Govt Support Schemes Log -->
+                            <div class="space-y-1.5">
+                                <span class="text-xs font-mono text-slate-400 uppercase tracking-widest">Matched Government Support Schemes</span>
+                                <div id="sih-schemes-log" class="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-emerald-300 space-y-1 max-h-24 overflow-y-auto">
+                                    ✓ Gujarat Industrial Policy Capital Subsidy matched.<br>
+                                    ✓ Electronics Ecosystem Interest Subvention active.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] font-mono text-slate-400 text-right pt-2 border-t border-slate-800">
+                            Developer Credit: <span class="text-white font-bold">Ziya Rakeshkumar Patel</span> • SIH Architecture
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SIMULATOR 2: Arduino & Tinkercad Interactive Circuit Lab -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-teal-100 shadow-xl space-y-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center text-xl font-bold shadow-md">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-teal-600 uppercase tracking-widest block">Hardware Prototyping</span>
+                            <!-- BOLD NAME IN CIRCUIT LAB HEADER -->
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">
+                                Arduino & Tinkercad Circuit Lab
+                            </h3>
+                            <p class="text-xs text-slate-500 font-medium">Designed by <strong class="text-slate-800 font-bold">Ziya Rakeshkumar Patel</strong> • Real-time Waveform & Audio Synthesis</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 bg-teal-100 text-teal-800 rounded-full text-xs font-bold">
+                            ATmega328P Virtual Controller
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Circuit Interactive Controls -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-5">
+                            <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-teal-600"></i> Pin Controls & Actuators
+                            </h4>
+
+                            <!-- Digital Pin Toggles -->
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div id="led-indicator" class="w-4 h-4 rounded-full bg-slate-300 transition-all duration-300"></div>
+                                        <div>
+                                            <span class="font-bold text-slate-800 text-sm block">Pin D2: Status LED</span>
+                                            <span class="text-xs text-slate-500">Digital Output (HIGH/LOW)</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="toggleDigitalPin('D2')" id="btn-pin-d2" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">
+                                        OFF
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
+                                    <div class="flex items-center gap-3">
+                                        <div id="buzzer-indicator" class="w-4 h-4 rounded-full bg-slate-300 transition-all duration-300"></div>
+                                        <div>
+                                            <span class="font-bold text-slate-800 text-sm block">Pin D4: Audio Buzzer</span>
+                                            <span class="text-xs text-slate-500">Tone Synthesis (Web Audio)</span>
+                                        </div>
+                                    </div>
+                                    <button onclick="toggleBuzzer()" id="btn-pin-d4" class="px-3.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold transition">
+                                        OFF
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- PWM Slider -->
+                            <div class="space-y-2 pt-2">
+                                <div class="flex justify-between items-center">
+                                    <label class="text-xs font-extrabold text-slate-700 uppercase">Pin D9 PWM Output (LED Dimmer)</label>
+                                    <span id="pwm-val" class="text-xs font-mono font-bold text-teal-600">128 / 255 (50%)</span>
+                                </div>
+                                <input type="range" id="pwm-slider" min="0" max="255" value="128" oninput="updatePWM(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                            </div>
+                        </div>
+
+                        <!-- Synthesizer Tone Pitch Control -->
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-extrabold text-slate-700 uppercase">Buzzer Frequency (Tone Hz)</label>
+                                <span id="freq-val" class="text-xs font-mono font-bold text-teal-600">800 Hz</span>
+                            </div>
+                            <input type="range" id="freq-slider" min="200" max="2000" value="800" oninput="updateBuzzerFreq(this.value)" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                        </div>
+                    </div>
+
+                    <!-- Visualizer & C/Arduino Code Column -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <!-- Live Oscilloscope Canvas -->
+                        <div class="bg-slate-900 rounded-2xl p-4 border border-slate-800 shadow-inner">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-mono text-slate-400 flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span> Live Signal Oscilloscope (D9 PWM / D4 Wave)
+                                </span>
+                                <span id="scope-status" class="text-[11px] font-mono text-teal-400 font-bold">STATUS: RUNNING</span>
+                            </div>
+                            <canvas id="scope-canvas" class="w-full h-32 bg-slate-950 rounded-lg border border-slate-800 block"></canvas>
+                        </div>
+
+                        <!-- Generated Live Embedded C / Arduino Code -->
+                        <div class="bg-slate-950 rounded-2xl p-5 border border-slate-800 text-slate-300 font-mono text-xs space-y-3 relative group">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                                <span class="text-slate-400 font-bold flex items-center gap-2">
+                                    <i class="fa-solid fa-code text-teal-400"></i> Auto-Generated C/Arduino Code (by Ziya Patel)
+                                </span>
+                                <button onclick="copyToClipboard(document.getElementById('code-output').innerText, 'Arduino code copied!')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded text-[11px] font-semibold transition">
+                                    <i class="fa-regular fa-copy"></i> Copy Code
+                                </button>
+                            </div>
+                            <pre id="code-output" class="text-emerald-400 leading-relaxed overflow-x-auto max-h-40 custom-scrollbar">// Dynamic Code Generated by Ziya Rakeshkumar Patel Portfolio Lab
+const int LED_PIN = 2;
+const int BUZZER_PIN = 4;
+const int PWM_PIN = 9;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(PWM_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, LOW);
+  analogWrite(PWM_PIN, 128);
+  // Oscilloscope Sync Active
+}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- SIMULATOR 3: Multi-Sensor Logic Controller -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 border-2 border-violet-100 shadow-xl space-y-8">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-xl font-bold shadow-md">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-violet-600 uppercase tracking-widest block">Embedded Logic Engine</span>
+                            <!-- BOLD NAME IN MULTI SENSOR CONTROLLER HEADER -->
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">
+                                Multi-Sensor Logic Controller
+                            </h3>
+                            <p class="text-xs text-slate-500 font-medium">Developed by <strong class="text-slate-800 font-bold">Ziya Rakeshkumar Patel</strong> • Real-time Decision Matrix</p>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 bg-violet-100 text-violet-800 rounded-full text-xs font-bold">
+                            Condition Evaluator: Active
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Sensor Sliders -->
+                    <div class="lg:col-span-6 space-y-5">
+                        <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                            Sensor Input Parameters
+                        </h4>
+
+                        <!-- Temp Sensor -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-temperature-high text-orange-500"></i> Temperature (LM35)
+                                </span>
+                                <span id="temp-val" class="font-mono font-bold text-slate-900">32°C</span>
+                            </div>
+                            <input type="range" id="sensor-temp" min="0" max="100" value="32" oninput="evaluateSensorLogic()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-orange-500">
+                            <span class="text-[11px] text-slate-500 block">Threshold: High Temp Alert &gt; 45°C</span>
+                        </div>
+
+                        <!-- Light Sensor -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-sun text-amber-500"></i> Light Intensity (LDR)
+                                </span>
+                                <span id="light-val" class="font-mono font-bold text-slate-900">650 Lux</span>
+                            </div>
+                            <input type="range" id="sensor-light" min="0" max="1000" value="650" oninput="evaluateSensorLogic()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-500">
+                            <span class="text-[11px] text-slate-500 block">Threshold: Low Light Relay Trigger &lt; 300 Lux</span>
+                        </div>
+
+                        <!-- Distance Sensor -->
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center text-sm">
+                                <span class="font-bold text-slate-800 flex items-center gap-2">
+                                    <i class="fa-solid fa-ruler-horizontal text-blue-500"></i> Distance (Ultrasonic HC-SR04)
+                                </span>
+                                <span id="dist-val" class="font-mono font-bold text-slate-900">45 cm</span>
+                            </div>
+                            <input type="range" id="sensor-dist" min="2" max="200" value="45" oninput="evaluateSensorLogic()" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                            <span class="text-[11px] text-slate-500 block">Threshold: Proximity Alarm Trigger &lt; 20 cm</span>
+                        </div>
+                    </div>
+
+                    <!-- Actuator Outputs & Status Matrix -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <h4 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">
+                            Relay Actuators & Output States
+                        </h4>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <!-- Cooling Fan Relay -->
+                            <div id="relay-fan" class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300">
+                                <div class="w-10 h-10 mx-auto rounded-full bg-slate-200 flex items-center justify-center text-slate-500 mb-2">
+                                    <i class="fa-solid fa-fan text-lg"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Cooling Fan</span>
+                                <span id="relay-fan-status" class="text-xs font-mono font-extrabold text-slate-500 block mt-1">OFF</span>
+                            </div>
+
+                            <!-- Night Light Relay -->
+                            <div id="relay-light" class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300">
+                                <div class="w-10 h-10 mx-auto rounded-full bg-slate-200 flex items-center justify-center text-slate-500 mb-2">
+                                    <i class="fa-solid fa-lightbulb text-lg"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Auto Lamp</span>
+                                <span id="relay-light-status" class="text-xs font-mono font-extrabold text-slate-500 block mt-1">OFF</span>
+                            </div>
+
+                            <!-- Alarm Siren Relay -->
+                            <div id="relay-alarm" class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300">
+                                <div class="w-10 h-10 mx-auto rounded-full bg-slate-200 flex items-center justify-center text-slate-500 mb-2">
+                                    <i class="fa-solid fa-bell text-lg"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800 block">Proximity Alarm</span>
+                                <span id="relay-alarm-status" class="text-xs font-mono font-extrabold text-slate-500 block mt-1">OFF</span>
+                            </div>
+                        </div>
+
+                        <!-- Real-time Diagnostic Log Console -->
+                        <div class="bg-slate-900 rounded-2xl p-4 text-white font-mono text-xs space-y-2 border border-slate-800">
+                            <div class="flex items-center justify-between pb-2 border-b border-slate-800 text-slate-400">
+                                <span>Logic Console Output</span>
+                                <span>Controller ID: ZP-ECE-2026</span>
+                            </div>
+                            <div id="logic-log" class="space-y-1 text-emerald-400 max-h-28 overflow-y-auto custom-scrollbar">
+                                &gt; Controller Initialized.<br>
+                                &gt; All sensors reading within safe operational parameters.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TOOLKIT & SKILLS SECTION -->
+        <section id="skills" class="space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-bold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-layer-group"></i> Core Competencies
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                    Technical Toolkit & Soft Skills
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    Comprehensive skill set cultivated by <strong class="text-slate-900 font-extrabold">Ziya Rakeshkumar Patel</strong> across embedded hardware, C programming, and collaborative event leadership.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Technical Skills Card -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 space-y-4 border-2 border-blue-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <div>
+                            <!-- BOLD NAME IN SKILL CARD -->
+                            <h3 class="text-lg font-extrabold text-slate-900">Technical Skills</h3>
+                            <span class="text-xs text-slate-500">Core Foundations</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2.5 text-sm font-semibold text-slate-700">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-blue-600 text-xs"></i> C Programming Fundamentals
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-blue-600 text-xs"></i> Arduino Microcontroller Architecture
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-blue-600 text-xs"></i> Tinkercad Hardware Simulation
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-blue-600 text-xs"></i> Smart India Hackathon Backend Logic
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-blue-600 text-xs"></i> Digital Logic Circuit Design
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Soft Skills Card -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 space-y-4 border-2 border-teal-100">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <!-- BOLD NAME IN SKILL CARD -->
+                            <h3 class="text-lg font-extrabold text-slate-900">Soft Skills</h3>
+                            <span class="text-xs text-slate-500">Collaborative Strengths</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-2.5 text-sm font-semibold text-slate-700">
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-teal-600 text-xs"></i> Teamwork & Cross-functional Sync
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-teal-600 text-xs"></i> Clear & Public Communication
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-teal-600 text-xs"></i> Adaptability & Agility
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-teal-600 text-xs"></i> Willingness to Learn & Explore
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-check text-teal-600 text-xs"></i> Stage Handling & Event Moderation
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Languages & Tools Card -->
+                <div class="glass-card glass-card-hover rounded-2xl p-6 space-y-4 border-2 border-violet-100 md:col-span-2 lg:col-span-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center text-lg font-bold">
+                            <i class="fa-solid fa-language"></i>
+                        </div>
+                        <div>
+                            <!-- BOLD NAME IN SKILL CARD -->
+                            <h3 class="text-lg font-extrabold text-slate-900">Languages & Tools</h3>
+                            <span class="text-xs text-slate-500">Multilingual & Softwares</span>
+                        </div>
+                    </div>
+                    <div class="space-y-4 text-sm font-semibold text-slate-700">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider block mb-1.5">Languages</span>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold">English</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold">Hindi</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 text-xs font-bold">Gujarati</span>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-400 uppercase tracking-wider block mb-1.5">Academic Focus</span>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Arduino Practicals, Circuit Prototyping, Tinkercad Logic Design, IEEE Student Activities.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- JOURNEY & TIMELINE SECTION -->
+        <section id="timeline" class="space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-50 border border-violet-200 text-violet-700 font-bold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-timeline"></i> Experience & Milestones
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+                    Academic & Activity Journey
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg">
+                    The evolving engineering track record of <strong class="text-slate-900 font-extrabold">Ziya Rakeshkumar Patel</strong>.
+                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto relative pl-6 sm:pl-8 border-l-2 border-blue-200 space-y-10 py-4">
+
+                <!-- Timeline Item 1 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-blue-600 ring-4 ring-blue-100 flex items-center justify-center text-white text-xs">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-blue-600 uppercase tracking-wider">2026 – 2030 (Expected)</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">Ahmedabad, Gujarat</span>
+                        </div>
+                        <!-- BOLD NAME IN TIMELINE -->
+                        <h3 class="text-xl font-extrabold text-slate-900">
+                            B.Tech in Electronics & Communication Engineering (ECE)
+                        </h3>
+                        <p class="text-sm font-semibold text-slate-700">Karnavati University</p>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Pursuing specialized coursework in hardware design, digital circuits, microcontrollers, embedded C programming, and communications theory.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-teal-600 ring-4 ring-teal-100 flex items-center justify-center text-white text-xs">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-teal-600 uppercase tracking-wider">National Hackathon Project</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 text-xs font-bold">SIH Developer</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">
+                            Smart India Hackathon (SIH) — Backend Developer
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Engineered logic for streamlining industrial approval, compliance workflows, and government support scheme matching for new enterprise ventures. Coordinated data validation and backend rule engines.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-orange-600 ring-4 ring-orange-100 flex items-center justify-center text-white text-xs">
+                        <i class="fa-solid fa-microphone"></i>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-orange-600 uppercase tracking-wider">Leadership & Student Branch</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-orange-50 text-orange-700 text-xs font-bold">Volunteer</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">
+                            IEEE Event Volunteer — Communication, Anchoring & Stage Handling
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Actively anchored technical events, hosted guest speakers, managed stage logistics, and spearheaded participant communication for IEEE student initiatives at Karnavati University.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 4 -->
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-6 h-6 rounded-full bg-violet-600 ring-4 ring-violet-100 flex items-center justify-center text-white text-xs">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <div class="glass-card rounded-2xl p-6 border border-slate-200 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-violet-600 uppercase tracking-wider">Hands-on Academics</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 text-xs font-bold">Practical Labwork</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900">
+                            Arduino & Tinkercad Circuit Prototyping Practicals
+                        </h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Built and tested interactive hardware prototypes involving sensor interfacing (temperature, distance, light), PWM actuator control, buzzer synthesizers, and C algorithm design.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="space-y-8">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 border-2 border-blue-200 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-80 h-80 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-3xl mx-auto text-center space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-100 text-blue-800 font-extrabold text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-address-book"></i> Direct Reachout
+                    </div>
+                    
+                    <!-- PROMINENT BOLD NAME IN CONTACT SECTION -->
+                    <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">
+                        Connect with <span class="text-blue-600 font-extrabold">Ziya Rakeshkumar Patel</span>
+                    </h2>
+                    
+                    <p class="text-slate-600 text-base sm:text-lg">
+                        Interested in hardware engineering projects, SIH backend innovations, or IEEE collaborations? Feel free to reach out via email or LinkedIn.
+                    </p>
+
+                    <!-- Contact Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 text-left">
+
+                        <!-- Email Card -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition space-y-3 flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg mb-2">
+                                    <i class="fa-regular fa-envelope"></i>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-400 uppercase block">Email</span>
+                                <span class="text-sm font-extrabold text-slate-900 truncate block mt-0.5">ziyapatel2108@gmail.com</span>
+                            </div>
+                            <button onclick="copyToClipboard('ziyapatel2108@gmail.com', 'Email copied!')" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-regular fa-copy"></i> Copy Email
+                            </button>
+                        </div>
+
+                        <!-- Phone Card -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-teal-300 transition space-y-3 flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg mb-2">
+                                    <i class="fa-solid fa-phone"></i>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-400 uppercase block">Phone</span>
+                                <span class="text-sm font-extrabold text-slate-900 truncate block mt-0.5">+91 9664584747</span>
+                            </div>
+                            <button onclick="copyToClipboard('9664584747', 'Phone number copied!')" class="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-regular fa-copy"></i> Copy Number
+                            </button>
+                        </div>
+
+                        <!-- LinkedIn Card -->
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-violet-300 transition space-y-3 flex flex-col justify-between">
+                            <div>
+                                <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center font-bold text-lg mb-2">
+                                    <i class="fa-brands fa-linkedin"></i>
+                                </div>
+                                <span class="text-xs font-extrabold text-slate-400 uppercase block">LinkedIn</span>
+                                <span class="text-sm font-extrabold text-slate-900 truncate block mt-0.5">ziya-patel-78016243</span>
+                            </div>
+                            <a href="https://linkedin.com/in/ziya-patel-78016243" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 text-center shadow-sm">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Visit LinkedIn
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200/80 py-8 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-black text-sm">
+                    ZP
+                </div>
+                <!-- PROMINENT BOLD NAME IN FOOTER -->
+                <span class="text-sm font-extrabold text-slate-900">
+                    Ziya Rakeshkumar Patel
+                </span>
+                <span class="text-xs text-slate-400">| Karnavati University B.Tech ECE '30</span>
+            </div>
+
+            <div class="text-xs text-slate-500 font-medium">
+                © <span id="current-year">2026</span> <strong class="text-slate-800 font-bold">Ziya Rakeshkumar Patel</strong>. Designed with Light 3D Canvas & WebGL.
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE JAVASCRIPT LOGIC & THREE.JS ENGINE -->
+    <script>
+        // ----------------------------------------------------
+        // 1. THREE.JS 3D LIGHT MODE BACKGROUND LATTICE CANVAS
+        // ----------------------------------------------------
+        let scene, camera, renderer, particles, linesMesh;
+        let mouseX = 0, mouseY = 0;
+        let targetX = 0, targetY = 0;
+
+        function initThreeJS() {
+            const canvas = document.getElementById('bg-canvas');
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
+            camera.position.z = 400;
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // Particles Geometry
+            const particleCount = 75;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+
+            const colorOptions = [
+                new THREE.Color(0x2563EB), // Blue
+                new THREE.Color(0x0D9488), // Teal
+                new THREE.Color(0x7C3AED)  // Violet
+            ];
+
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 800;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 800;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 400;
+
+                const c = colorOptions[Math.floor(Math.random() * colorOptions.length)];
+                colors[i * 3] = c.r;
+                colors[i * 3 + 1] = c.g;
+                colors[i * 3 + 2] = c.b;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 7,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.65
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // Responsive Window Resize
+            window.addEventListener('resize', onWindowResize);
+            document.addEventListener('mousemove', onDocumentMouseMove);
+        }
+
+        function onDocumentMouseMove(event) {
+            mouseX = (event.clientX - window.innerWidth / 2) * 0.1;
+            mouseY = (event.clientY - window.innerHeight / 2) * 0.1;
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animateThreeJS() {
+            requestAnimationFrame(animateThreeJS);
+
+            targetX += (mouseX - targetX) * 0.05;
+            targetY += (mouseY - targetY) * 0.05;
+
+            particles.rotation.y += 0.0015;
+            particles.rotation.x += 0.0008;
+
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (-targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+
+        // ----------------------------------------------------
+        // 2. SIMULATOR 1: SIH INDUSTRIAL APPROVAL ENGINE LOGIC
+        // ----------------------------------------------------
+        function updateSIHSimulation() {
+            const sector = document.getElementById('sih-sector').value;
+            const env = document.getElementById('chk-env').checked;
+            const fire = document.getElementById('chk-fire').checked;
+            const land = document.getElementById('chk-land').checked;
+            const grid = document.getElementById('chk-grid').checked;
+
+            let count = [env, fire, land, grid].filter(Boolean).length;
+            let score = Math.round((count / 4) * 100);
+            document.getElementById('sih-score').innerText = score + "%";
+
+            let days = 45 - (count * 7);
+            document.getElementById('sih-time').innerText = days + " Days";
+
+            const schemesLog = document.getElementById('sih-schemes-log');
+            if (sector === 'electronics') {
+                document.getElementById('sih-subsidy').innerText = "Eligible (PLI 2.0)";
+                schemesLog.innerHTML = `✓ Gujarat Semiconductor Policy Capital Subsidy matched.<br>✓ SPECS Component Subvention approved for Ziya Patel's SIH Model.`;
+            } else if (sector === 'renewable') {
+                document.getElementById('sih-subsidy').innerText = "Solar Subsidy";
+                schemesLog.innerHTML = `✓ PM-KUSUM Microgrid Subsidy Tier 1.<br>✓ GETCO Wheeling Fee Waiver applicable.`;
+            } else if (sector === 'medical') {
+                document.getElementById('sih-subsidy').innerText = "MedTech Grant";
+                schemesLog.innerHTML = `✓ National Bio-Pharma Mission Infrastructure Support.<br>✓ Fast-track CDSCO NABL Testing pipeline.`;
+            } else {
+                document.getElementById('sih-subsidy').innerText = "MSME Incentive";
+                schemesLog.innerHTML = `✓ Gujarat Industrial Policy Capital Interest Subsidy.<br>✓ Zero Effect Zero Defect (ZED) Certification match.`;
+            }
+        }
+
+        function runFastTrackApproval() {
+            const nodes = ['node-1', 'node-2', 'node-3', 'node-4'];
+            const badge = document.getElementById('sih-status-badge');
+            
+            nodes.forEach(n => {
+                document.getElementById(n).className = "p-3 rounded-lg bg-slate-800 text-slate-400 text-center transition-all duration-300";
+            });
+
+            badge.innerText = "PIPELINE IN PROGRESS";
+            badge.className = "px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 text-xs font-mono font-bold animate-pulse";
+
+            let step = 0;
+            const interval = setInterval(() => {
+                if (step < nodes.length) {
+                    document.getElementById(nodes[step]).className = "p-3 rounded-lg bg-emerald-600 text-white text-center font-bold shadow-lg shadow-emerald-600/30 transition-all duration-300 scale-105";
+                    step++;
+                } else {
+                    clearInterval(interval);
+                    badge.innerText = "PASSED: FAST-TRACK APPROVED";
+                    badge.className = "px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 text-xs font-mono font-bold";
+                    document.getElementById('sih-score').innerText = "100%";
+                    document.getElementById('sih-time').innerText = "7 Days";
+                    showToast("SIH Industrial Fast-Track Approval Pipeline Completed!");
+                }
+            }, 500);
+        }
+
+
+        // ----------------------------------------------------
+        // 3. SIMULATOR 2: ARDUINO & TINKERCAD CIRCUIT LAB + SYNTHESIZER
+        // ----------------------------------------------------
+        let pinD2State = false;
+        let buzzerState = false;
+        let pwmValue = 128;
+        let buzzerFreq = 800;
+        let audioCtx = null;
+        let oscillator = null;
+        let gainNode = null;
+
+        function toggleDigitalPin(pin) {
+            if (pin === 'D2') {
+                pinD2State = !pinD2State;
+                const btn = document.getElementById('btn-pin-d2');
+                const ind = document.getElementById('led-indicator');
+                if (pinD2State) {
+                    btn.innerText = "ON (HIGH)";
+                    btn.className = "px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold transition shadow-md";
+                    ind.className = "w-4 h-4 rounded-full bg-emerald-500 glow-blue shadow-lg";
+                } else {
+                    btn.innerText = "OFF";
+                    btn.className = "px-3.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-extrabold transition";
+                    ind.className = "w-4 h-4 rounded-full bg-slate-300";
+                }
+                regenerateArduinoCode();
+            }
+        }
+
+        function toggleBuzzer() {
+            buzzerState = !buzzerState;
+            const btn = document.getElementById('btn-pin-d4');
+            const ind = document.getElementById('buzzer-indicator');
+
+            if (buzzerState) {
+                btn.innerText = "ON (SOUND)";
+                btn.className = "px-3.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-extrabold transition shadow-md";
+                ind.className = "w-4 h-4 rounded-full bg-teal-500 glow-teal shadow-lg animate-ping";
+                startAudioTone();
+            } else {
+                btn.innerText = "OFF";
+                btn.className = "px-3.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-extrabold transition";
+                ind.className = "w-4 h-4 rounded-full bg-slate-300";
+                stopAudioTone();
+            }
+            regenerateArduinoCode();
+        }
+
+        function updatePWM(val) {
+            pwmValue = val;
+            const pct = Math.round((val / 255) * 100);
+            document.getElementById('pwm-val').innerText = `${val} / 255 (${pct}%)`;
+            regenerateArduinoCode();
+        }
+
+        function updateBuzzerFreq(val) {
+            buzzerFreq = val;
+            document.getElementById('freq-val').innerText = `${val} Hz`;
+            if (oscillator && audioCtx) {
+                oscillator.frequency.setValueAtTime(val, audioCtx.currentTime);
+            }
+            regenerateArduinoCode();
+        }
+
+        function startAudioTone() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                oscillator = audioCtx.createOscillator();
+                gainNode = audioCtx.createGain();
+
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(buzzerFreq, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime); // Gentle volume
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.start();
+            } catch (e) {
+                console.log('Web Audio synthesis ready');
+            }
+        }
+
+        function stopAudioTone() {
+            if (oscillator) {
+                try {
+                    oscillator.stop();
+                    oscillator.disconnect();
+                } catch(e) {}
+                oscillator = null;
+            }
+        }
+
+        function regenerateArduinoCode() {
+            const code = `// Dynamic Code Generated by Ziya Rakeshkumar Patel Portfolio Lab
+const int LED_PIN = 2;
+const int BUZZER_PIN = 4;
+const int PWM_PIN = 9;
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(PWM_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(LED_PIN, ${pinD2State ? 'HIGH' : 'LOW'});
+  analogWrite(PWM_PIN, ${pwmValue});
+  ${buzzerState ? `tone(BUZZER_PIN, ${buzzerFreq}); // Active Sound Synthesis` : `noTone(BUZZER_PIN);`}
+  delay(50);
+}`;
+            document.getElementById('code-output').innerText = code;
+        }
+
+        // Live Oscilloscope Drawing Canvas
+        let scopeCanvas, scopeCtx, phase = 0;
+        function initOscilloscope() {
+            scopeCanvas = document.getElementById('scope-canvas');
+            if (!scopeCanvas) return;
+            scopeCtx = scopeCanvas.getContext('2d');
+            
+            function resizeScope() {
+                scopeCanvas.width = scopeCanvas.clientWidth;
+                scopeCanvas.height = scopeCanvas.clientHeight;
+            }
+            resizeScope();
+            window.addEventListener('resize', resizeScope);
+
+            function drawScope() {
+                requestAnimationFrame(drawScope);
+                const width = scopeCanvas.width;
+                const height = scopeCanvas.height;
+
+                scopeCtx.fillStyle = '#020617';
+                scopeCtx.fillRect(0, 0, width, height);
+
+                // Draw Grid Lines
+                scopeCtx.strokeStyle = '#1E293B';
+                scopeCtx.lineWidth = 1;
+                for (let x = 0; x < width; x += 30) {
+                    scopeCtx.beginPath();
+                    scopeCtx.moveTo(x, 0);
+                    scopeCtx.lineTo(x, height);
+                    scopeCtx.stroke();
+                }
+                for (let y = 0; y < height; y += 20) {
+                    scopeCtx.beginPath();
+                    scopeCtx.moveTo(0, y);
+                    scopeCtx.lineTo(width, y);
+                    scopeCtx.stroke();
+                }
+
+                // Waveform Rendering
+                scopeCtx.strokeStyle = '#0D9488';
+                scopeCtx.lineWidth = 2.5;
+                scopeCtx.beginPath();
+
+                const dutyCycle = pwmValue / 255;
+                const period = 60;
+                phase += 2;
+
+                for (let x = 0; x < width; x++) {
+                    const pos = (x + phase) % period;
+                    let y = height / 2;
+                    if (buzzerState) {
+                        y = (Math.sin((x + phase) * (buzzerFreq / 20000)) * (height / 3)) + (height / 2);
+                    } else {
+                        y = (pos / period < dutyCycle) ? (height * 0.25) : (height * 0.75);
+                    }
+                    if (x === 0) scopeCtx.moveTo(x, y);
+                    else scopeCtx.lineTo(x, y);
+                }
+                scopeCtx.stroke();
+            }
+            drawScope();
+        }
+
+
+        // ----------------------------------------------------
+        // 4. SIMULATOR 3: MULTI-SENSOR LOGIC CONTROLLER
+        // ----------------------------------------------------
+        function evaluateSensorLogic() {
+            const temp = parseInt(document.getElementById('sensor-temp').value);
+            const light = parseInt(document.getElementById('sensor-light').value);
+            const dist = parseInt(document.getElementById('sensor-dist').value);
+
+            document.getElementById('temp-val').innerText = temp + "°C";
+            document.getElementById('light-val').innerText = light + " Lux";
+            document.getElementById('dist-val').innerText = dist + " cm";
+
+            const fan = document.getElementById('relay-fan');
+            const fanStatus = document.getElementById('relay-fan-status');
+            const lamp = document.getElementById('relay-light');
+            const lampStatus = document.getElementById('relay-light-status');
+            const alarm = document.getElementById('relay-alarm');
+            const alarmStatus = document.getElementById('relay-alarm-status');
+            const log = document.getElementById('logic-log');
+
+            let logEntries = [];
+
+            // Rule 1: Temperature > 45°C -> Fan ON
+            if (temp > 45) {
+                fan.className = "p-4 rounded-2xl bg-orange-500 text-white text-center shadow-lg transition-all duration-300 scale-105";
+                fanStatus.innerText = "ACTIVE (COOLING)";
+                fanStatus.className = "text-xs font-mono font-extrabold text-white block mt-1";
+                logEntries.push(`[ALERT] Temp ${temp}°C &gt; 45°C threshold: Cooling Fan RELAY ENGAGED`);
+            } else {
+                fan.className = "p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300";
+                fanStatus.innerText = "OFF";
+                fanStatus.className = "text-xs font-mono font-extrabold text-slate-500 block mt-1";
+            }
+
+            // Rule 2: Light < 300 Lux -> Auto Lamp ON
+            if (light < 300) {
+                lamp.className = "p-4 rounded-2xl bg-amber-500 text-white text-center shadow-lg transition-all duration-300 scale-105";
+                lampStatus.innerText = "ACTIVE (NIGHT)";
+                lampStatus.className = "text-xs font-mono font-extrabold text-white block mt-1";
+                logEntries.push(`[AUTO] Light ${light} Lux &lt; 300 Lux: Automatic Lamp RELAY ENGAGED`);
+            } else {
+                lamp.className = "p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300";
+                lampStatus.innerText = "OFF";
+                lampStatus.className = "text-xs font-mono font-extrabold text-slate-500 block mt-1";
+            }
+
+            // Rule 3: Distance < 20 cm -> Proximity Alarm ON
+            if (dist < 20) {
+                alarm.className = "p-4 rounded-2xl bg-rose-600 text-white text-center shadow-lg transition-all duration-300 scale-105 animate-bounce";
+                alarmStatus.innerText = "ALARM SIREN!";
+                alarmStatus.className = "text-xs font-mono font-extrabold text-white block mt-1";
+                logEntries.push(`[CRITICAL] Object at ${dist}cm &lt; 20cm proximity: Proximity Alarm SIREN ACTIVE`);
+            } else {
+                alarm.className = "p-4 rounded-2xl bg-slate-100 border border-slate-200 text-center transition-all duration-300";
+                alarmStatus.innerText = "OFF";
+                alarmStatus.className = "text-xs font-mono font-extrabold text-slate-500 block mt-1";
+            }
+
+            if (logEntries.length === 0) {
+                log.innerHTML = `&gt; All sensors normal (Temp: ${temp}°C, Light: ${light}Lx, Dist: ${dist}cm). System idling safely.`;
+            } else {
+                log.innerHTML = logEntries.map(e => `&gt; ${e}`).join('<br>');
+            }
+        }
+
+
+        // ----------------------------------------------------
+        // 5. TOAST NOTIFICATION & UTILITY FUNCTIONS
+        // ----------------------------------------------------
+        function copyToClipboard(text, message) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            showToast(message || "Copied to clipboard!");
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Mobile Navbar Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+
+        // ----------------------------------------------------
+        // INITIALIZATION ON WINDOW LOAD
+        // ----------------------------------------------------
+        window.onload = function() {
+            initThreeJS();
+            animateThreeJS();
+            initOscilloscope();
+            updateSIHSimulation();
+            evaluateSensorLogic();
+        };
+    </script>
+</body>
+</html>
